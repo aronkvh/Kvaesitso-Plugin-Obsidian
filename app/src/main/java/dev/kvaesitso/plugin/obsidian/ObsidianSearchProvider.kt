@@ -11,11 +11,12 @@ import de.mm20.launcher2.sdk.base.GetParams
 import de.mm20.launcher2.sdk.base.SearchParams
 import de.mm20.launcher2.sdk.files.File
 import de.mm20.launcher2.sdk.files.FileProvider
-import de.mm20.launcher2.search.file.FileMetadata
+import de.mm20.launcher2.sdk.files.FileMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.net.URLEncoder
+import kotlin.coroutines.coroutineContext
 
 class ObsidianSearchProvider : FileProvider(
     QueryPluginConfig(
@@ -32,7 +33,7 @@ class ObsidianSearchProvider : FileProvider(
         val budget = SearchBudget()
         val results = mutableListOf<File>()
         for (treeUri in vaults) {
-            ensureActive()
+            coroutineContext.ensureActive()
             if (results.size >= budget.maxResults) break
             searchVault(context, treeUri, q, budget, results)
         }
@@ -108,7 +109,7 @@ class ObsidianSearchProvider : FileProvider(
             results.size >= budget.maxResults ||
             budget.visited >= budget.maxVisited
         ) return
-        ensureActive()
+        coroutineContext.ensureActive()
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
         val cursor = try {
             context.contentResolver.query(childrenUri, PROJECTION, null, null, null)
